@@ -1,3 +1,4 @@
+import Admin from './pages/Admin'
 import { useState } from 'react'
 import Dashboard     from './pages/Dashboard'
 import Assignations  from './pages/Assignations'
@@ -10,6 +11,7 @@ const TABS = [
   { id: 'assignations', label: '🚚 Assignations'  },
   { id: 'retours',      label: '↩️ Retours'       },
   { id: 'flotte',       label: '🔧 Flotte'        },
+  { id: 'admin',        label: '⚙️ Admin'         },
 ]
 
 export default function App() {
@@ -49,6 +51,7 @@ export default function App() {
         {activeTab === 'assignations' && <Assignations />}
         {activeTab === 'retours'      && <Retours      />}
         {activeTab === 'flotte'       && <Flotte       />}
+	{activeTab === 'admin' && <Admin />}
       </main>
 
     </div>
