@@ -4,6 +4,9 @@ import Dashboard     from './pages/Dashboard'
 import Assignations  from './pages/Assignations'
 import Retours       from './pages/Retours'
 import Flotte        from './pages/Flotte'
+import Planning from './pages/Planning'   // ← en haut avec les imports
+
+{ id: 'planning', label: '📅 Planning' }  // ← dans le tableau TABS
 
 // Les onglets de navigation
 const TABS = [
@@ -52,6 +55,7 @@ export default function App() {
         {activeTab === 'retours'      && <Retours      />}
         {activeTab === 'flotte'       && <Flotte       />}
 	{activeTab === 'admin' && <Admin />}
+	{activeTab === 'planning' && <Planning />}
       </main>
 
     </div>

@@ -22,11 +22,10 @@ export default function TourneeCard({ tournee, onUpdate, onModifier }) {
   async function avancerStatut() {
     const idx = WORKFLOW.indexOf(tournee.statut)
     if (idx === -1 || idx === WORKFLOW.length - 1) return
-    const nouveauStatut = WORKFLOW[idx + 1]
     setLoading(true)
     const { error } = await supabase
       .from('tournees')
-      .update({ statut: nouveauStatut })
+      .update({ statut: WORKFLOW[idx + 1] })
       .eq('id', tournee.id)
     setLoading(false)
     if (error) alert('Erreur : ' + error.message)
@@ -34,8 +33,9 @@ export default function TourneeCard({ tournee, onUpdate, onModifier }) {
   }
 
   async function supprimerTournee() {
-    if (!confirm(`Supprimer la tournée ${tournee.immatriculation} → ${tournee.nom_site} ?`)) return
+    if (!confirm(`Supprimer la tournée vers ${tournee.nom_site} ?`)) return
     await supabase.from('equipiers_tournee').delete().eq('tournee_id', tournee.id)
+    await supabase.from('tournee_camions').delete().eq('tournee_id', tournee.id)
     const { error } = await supabase.from('tournees').delete().eq('id', tournee.id)
     if (error) alert('Erreur suppression : ' + error.message)
     else onUpdate()
@@ -45,19 +45,28 @@ export default function TourneeCard({ tournee, onUpdate, onModifier }) {
   const idxStatut   = WORKFLOW.indexOf(tournee.statut)
   const peutAvancer = idxStatut < WORKFLOW.length - 1
 
+  // Liste des camions : on utilise tous_les_camions si dispo, sinon immatriculation
+  const camionsList = tournee.tous_les_camions ?? tournee.immatriculation ?? '—'
+  const nbCamions   = tournee.nb_camions ?? 1
+
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 hover:border-gray-300 transition-colors">
 
       {/* En-tête */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-xl">🚚</div>
+          <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-xl">
+            🚚
+          </div>
           <div>
-            <p className="font-medium text-gray-900">{tournee.immatriculation}</p>
-            <p className="text-xs text-gray-500">{tournee.capacite_kg / 1000}t · {tournee.date_tournee}</p>
+            {/* Affiche tous les camions */}
+            <p className="font-medium text-gray-900 text-sm leading-tight">{camionsList}</p>
+            <p className="text-xs text-gray-400">
+              {nbCamions} camion{nbCamions > 1 ? 's' : ''} · {tournee.date_tournee}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <Badge statut={tournee.statut} />
           <button onClick={() => onModifier(tournee)} title="Modifier" className="text-gray-400 hover:text-blue-600 transition-colors text-lg">📝</button>
           <button onClick={supprimerTournee} title="Supprimer" className="text-gray-400 hover:text-red-500 transition-colors text-lg">🗑️</button>
@@ -94,13 +103,9 @@ export default function TourneeCard({ tournee, onUpdate, onModifier }) {
         </div>
       )}
 
-      {/* Bouton avancer workflow */}
+      {/* Workflow */}
       {peutAvancer && (
-        <button
-          onClick={avancerStatut}
-          disabled={loading}
-          className="w-full mt-1 py-1.5 px-3 text-sm bg-gray-50 hover:bg-blue-50 hover:text-blue-700 text-gray-600 rounded-lg border border-gray-200 hover:border-blue-200 transition-colors disabled:opacity-50"
-        >
+        <button onClick={avancerStatut} disabled={loading} className="w-full mt-1 py-1.5 px-3 text-sm bg-gray-50 hover:bg-blue-50 hover:text-blue-700 text-gray-600 rounded-lg border border-gray-200 hover:border-blue-200 transition-colors disabled:opacity-50">
           {loading ? 'Mise à jour...' : `→ Passer à "${WORKFLOW_LABELS[WORKFLOW[idxStatut + 1]]}"`}
         </button>
       )}
